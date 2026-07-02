@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最簡單的問題，最難的答案｜吉卜力風</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;
+    font-family:"Yu Mincho","YuMincho","Noto Serif TC","PMingLiU","Microsoft JhengHei",serif;
+    color:#fff8ea;-webkit-font-smoothing:antialiased;}
+  #stage{position:fixed;overflow:hidden;background:#0a0d14;--vw:9.6px;}
+  #darkness{position:absolute;inset:0;background:#0a0716;opacity:0;will-change:opacity;pointer-events:none;z-index:8;}
+
+  .scene{position:absolute;inset:0;opacity:0;will-change:opacity;overflow:hidden;}
+  .cam{position:absolute;inset:-3%;will-change:transform;transform-origin:50% 50%;}
+
+  /* 通用字幕（水彩紙 ribbon 感） */
+  .center{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);text-align:center;line-height:1.6;z-index:5;}
+  .lower{position:absolute;left:7%;right:7%;bottom:15%;text-align:center;line-height:1.5;z-index:5;}
+  .big{font-weight:600;letter-spacing:.08em;font-size:min(5.2vw,5.8vh);}
+  .mid{font-weight:600;letter-spacing:.06em;font-size:min(3.4vw,4vh);}
+  .ink{color:#fffbef;text-shadow:0 .1em .9em rgba(30,20,10,.85),0 0 .3em rgba(30,20,10,.6);}
+  .inkdark{color:#33261a;text-shadow:0 .08em .6em rgba(255,250,235,.8);}
+  .hot{color:#c8501e;}
+  .cur{display:inline-block;width:.08em;height:1em;background:currentColor;margin-left:.06em;vertical-align:-0.12em;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  #clock{position:absolute;right:7%;top:12%;font-family:"Consolas",monospace;z-index:6;
+    font-size:min(3vw,3.4vh);letter-spacing:.1em;color:#efe2c2;opacity:0;text-shadow:0 0 .6em rgba(20,14,8,.8);will-change:opacity;}
+
+  /* ===== 場景1：山苦瓜田・晨空 ===== */
+  #s1 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#5a9fd6 0%,#8ec3e8 34%,#cfe8f2 58%,#eef6ea 68%,#a8c890 74%,#7fae66 86%,#5e9150 100%);}
+  #s1 .sun{position:absolute;left:70%;top:12%;width:16vh;height:16vh;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,252,230,.95) 0%,rgba(255,246,200,.5) 42%,rgba(255,246,200,0) 70%);}
+  .cloud{position:absolute;filter:blur(1.2vh);opacity:.92;will-change:transform;}
+  .cloud i{position:absolute;background:#fdfdfa;border-radius:50%;display:block;}
+  #s1 .mts{position:absolute;left:0;right:0;top:52%;height:18%;opacity:.55;
+    background:radial-gradient(60% 130% at 18% 100%,#7ba3c0 0 55%,transparent 56%),radial-gradient(55% 100% at 52% 100%,#8fb2cc 0 60%,transparent 61%),radial-gradient(50% 120% at 85% 100%,#7ba3c0 0 52%,transparent 53%);}
+  #s1 .rows{position:absolute;left:-5%;right:-5%;bottom:0;height:30%;opacity:.5;
+    background:repeating-linear-gradient(93deg,rgba(38,74,32,.5) 0 1.4vh,transparent 1.4vh 6vh);transform:perspective(60vh) rotateX(48deg);transform-origin:50% 100%;}
+  #q1wrap{top:31%;transform:none;}
+
+  /* ===== 場景2：黃昏田埂・四村民 ===== */
+  #s2 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#3f4a74 0%,#8a5f7e 26%,#d97f56 48%,#f5b465 62%,#f7d493 70%,#4c5738 76%,#333f26 100%);}
+  #s2 .sun{position:absolute;left:47%;top:48%;width:22vh;height:22vh;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,236,180,.95) 0%,rgba(255,190,110,.55) 40%,rgba(255,190,110,0) 70%);}
+  #s2 .path{position:absolute;left:30%;right:30%;bottom:0;height:26%;
+    background:linear-gradient(180deg,rgba(160,128,84,0) 0%,rgba(150,118,76,.75) 30%,#8a6c44 100%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.85;}
+  #villagers{position:absolute;left:6%;right:6%;bottom:19%;display:flex;justify-content:space-around;align-items:flex-end;z-index:4;}
+  .vil{display:flex;flex-direction:column;align-items:center;gap:1.2vh;width:20%;}
+  .vil svg{width:min(9.5vw,15vh);height:auto;filter:grayscale(.9) brightness(.5) drop-shadow(0 .5vh 1vh rgba(20,14,8,.5));transition:filter 1s ease;}
+  .vil.lit svg{filter:grayscale(0) brightness(1.08) drop-shadow(0 0 2.4vh rgba(255,210,130,.9));}
+  .plaque{font-weight:700;font-size:min(2.5vw,3vh);letter-spacing:.1em;color:#4a3016;background:linear-gradient(180deg,#f7ecd2,#e8d8b4);
+    padding:.28em .75em;border-radius:.4em;border:1px solid #b99c6a;box-shadow:0 .4vh 1.2vh rgba(40,25,10,.45);opacity:.5;transition:opacity 1s,box-shadow 1s;}
+  .vil.lit .plaque{opacity:1;box-shadow:0 0 2vh rgba(255,214,140,.85);}
+
+  /* ===== 場景3：暮色・紙張如落葉 ===== */
+  #s3 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#2e3a5c 0%,#57628c 34%,#8d7f9e 58%,#b39a94 72%,#4a4a46 84%,#33342c 100%);}
+  .paper{position:absolute;top:-16vh;background:linear-gradient(180deg,#f8f2e2,#e9dfc6);border:1px solid rgba(120,100,64,.35);
+    box-shadow:0 .5vh 1.4vh rgba(20,16,10,.35);will-change:transform;animation:pfall linear infinite;}
+  .paper::before{content:"";position:absolute;inset:16% 12%;background:repeating-linear-gradient(180deg,rgba(90,80,60,.28) 0 1px,transparent 1px 22%);}
+  @keyframes pfall{0%{transform:translateY(0) rotate(-14deg) translateX(0);}25%{transform:translateY(32vh) rotate(9deg) translateX(3vw);}50%{transform:translateY(64vh) rotate(-11deg) translateX(-2vw);}75%{transform:translateY(96vh) rotate(7deg) translateX(2.5vw);}100%{transform:translateY(130vh) rotate(-9deg) translateX(0);}}
+  #labels{position:absolute;inset:0;z-index:4;}
+  .tcard{position:absolute;opacity:0;transition:opacity .6s ease,transform .6s ease;transform:translateY(1.5vh);
+    background:linear-gradient(180deg,#faf3e0,#eee1c2);border:1px solid #b99c6a;border-radius:.3em;
+    padding:.4em 1em;font-weight:700;font-size:min(2.7vw,3.3vh);color:#4a3016;letter-spacing:.12em;
+    box-shadow:0 .6vh 1.8vh rgba(20,14,8,.5);}
+  .tcard.on{opacity:1;transform:translateY(0);}
+  #s3line{bottom:17%;}
+
+  /* ===== 場景A：書房・兩本帳本對峙 ===== */
+  #sA .room{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,#3a3226 0%,#241d14 55%,#15100a 100%);}
+  #sA .desk{position:absolute;left:-4%;right:-4%;bottom:0;height:34%;background:linear-gradient(180deg,#5e4326 0%,#4a3319 45%,#33220f 100%);
+    border-top:.5vh solid #6f5230;}
+  #sA .glowL{position:absolute;left:8%;top:18%;width:34%;height:60%;background:radial-gradient(circle,rgba(140,190,255,.34) 0%,transparent 68%);}
+  #sA .glowR{position:absolute;right:8%;top:18%;width:34%;height:60%;background:radial-gradient(circle,rgba(150,235,170,.3) 0%,transparent 68%);}
+  #sA .conflict{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:min(4.5vw,5.5vh);z-index:3;}
+  .ledger{width:min(23vw,31vh);background:linear-gradient(180deg,#f6eed8,#e6d7b4);border-radius:.5vh .5vh .2vh .2vh;overflow:hidden;
+    border:1px solid #8a6f45;box-shadow:0 1.4vh 3vh rgba(0,0,0,.6);}
+  .ledger .lh{height:min(2.8vw,3.3vh);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.12em;font-size:min(1.9vw,2.3vh);}
+  .ledger.l .lh{background:#41597c;color:#dcecff;}
+  .ledger.r .lh{background:#3f6b4a;color:#dfffe8;}
+  .ledger .pg{padding:1.2vh 1.4vh;display:flex;flex-direction:column;gap:.9vh;}
+  .ledger .ln{height:.5vh;background:rgba(90,74,48,.4);border-radius:.3vh;}
+  .ledger .ln.hot{background:rgba(200,80,30,.75);}
+  .neq{font-size:min(6.5vw,8.5vh);font-weight:800;color:#e0703a;text-shadow:0 0 2vh rgba(224,112,58,.55);animation:neqp 1.1s ease-in-out infinite;font-family:"Microsoft JhengHei",sans-serif;}
+  @keyframes neqp{0%,100%{transform:scale(1);opacity:.85;}50%{transform:scale(1.16);opacity:1;}}
+
+  /* ===== 場景4：星夜・小屋一盞燈 ===== */
+  #s4 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#070b1e 0%,#0d1530 40%,#1a2445 68%,#131a2a 82%,#0c1016 100%);}
+  #starfield{position:absolute;left:0;top:0;width:1px;height:1px;}
+  #s4 .moon{position:absolute;left:16%;top:14%;width:7vh;height:7vh;border-radius:50%;
+    background:radial-gradient(circle at 38% 38%,#fdf8e8,#e8dcb8 66%,rgba(232,220,184,0) 72%);box-shadow:0 0 5vh rgba(250,240,210,.35);}
+  #s4 .hill{position:absolute;left:-5%;right:-5%;bottom:0;height:26%;background:radial-gradient(70% 120% at 50% 130%,#1c2418 0%,#141a10 70%,#0e120b 100%);border-radius:50% 50% 0 0;}
+  #house{position:absolute;left:56%;bottom:17%;width:13vh;height:9vh;z-index:3;}
+  #house .body{position:absolute;left:0;right:0;bottom:0;height:62%;background:#241c12;}
+  #house .roof{position:absolute;left:-9%;right:-9%;bottom:62%;height:48%;background:#171009;clip-path:polygon(0 100%,50% 0,100% 100%);}
+  #house .win{position:absolute;left:38%;bottom:16%;width:22%;height:30%;background:#ffd66e;border-radius:.3vh;
+    box-shadow:0 0 2.6vh 1vh rgba(255,205,100,.55);animation:winf 3.2s ease-in-out infinite;}
+  @keyframes winf{0%,100%{filter:brightness(1);}50%{filter:brightness(.82);}}
+
+  /* ===== 場景B：穀倉・上百木箱 ===== */
+  #sB .barn{position:absolute;inset:0;background:radial-gradient(115% 85% at 50% 22%,#4a3820 0%,#33250f 52%,#1c1409 100%);}
+  #sB .beam{position:absolute;left:34%;top:-4%;width:32%;height:70%;background:linear-gradient(180deg,rgba(255,226,150,.34),rgba(255,226,150,0));
+    clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);}
+  #bswarm{position:absolute;inset:8% 5% 24% 5%;display:grid;grid-template-columns:repeat(14,1fr);grid-auto-rows:1fr;gap:.6vh;z-index:2;}
+  .bcard{background:linear-gradient(180deg,#6b5232,#54401f);border:1px solid rgba(30,20,8,.7);border-radius:.3vh;opacity:0;will-change:opacity;
+    box-shadow:inset 0 .4vh .6vh rgba(255,230,180,.12);}
+  .bcard.hero{background:linear-gradient(180deg,#7e9a4c,#5d7a33);border-color:#c8b16a;box-shadow:0 0 2.2vh rgba(255,224,140,.75),inset 0 .4vh .6vh rgba(255,240,200,.3);}
+
+  /* ===== 場景5：晨光・光精靈 ===== */
+  #s5 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#f6c88b 0%,#f9dd9d 30%,#fcecc0 52%,#e9e4ba 64%,#9dbb77 74%,#6f9a54 100%);}
+  #s5 .sunrise{position:absolute;left:50%;top:56%;width:64vh;height:64vh;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,246,214,.95) 0%,rgba(255,220,150,.5) 34%,rgba(255,220,150,0) 66%);}
+  .spirit{position:absolute;border-radius:50%;will-change:transform;animation:sfloat 4.5s ease-in-out infinite;
+    background:radial-gradient(circle at 42% 38%,#fffdf2 0%,#ffe9a8 38%,rgba(255,214,120,.55) 62%,rgba(255,214,120,0) 74%);
+    box-shadow:0 0 5vh 1.5vh rgba(255,224,150,.65);}
+  #s5 .spirit{left:66%;top:58%;width:13vh;height:13vh;
+    background:radial-gradient(circle at 42% 38%,#fffdf2 0%,#ffd97e 40%,rgba(255,190,90,.65) 62%,rgba(255,190,90,0) 76%);
+    box-shadow:0 0 4vh 1vh rgba(230,150,60,.55),0 0 9vh 3vh rgba(255,214,120,.4);}
+  @keyframes sfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-2.6vh);}}
+  .spark{position:absolute;width:.9vh;height:.9vh;border-radius:50%;background:#fff4cc;box-shadow:0 0 1.4vh rgba(255,236,170,.9);
+    animation:spk 3s ease-in-out infinite;opacity:0;}
+  @keyframes spk{0%,100%{opacity:0;transform:translateY(0) scale(.6);}40%{opacity:1;}70%{opacity:.4;transform:translateY(-6vh) scale(1);}}
+  #s5line{top:24%;transform:none;}
+
+  /* ===== 場景6：清晨・遞光球（定格） ===== */
+  #s6 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#9cd0e8 0%,#cde9ef 36%,#f4f0d2 58%,#b6d290 72%,#84ab60 100%);}
+  #s6 .sun{position:absolute;left:24%;top:12%;width:14vh;height:14vh;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,252,235,.95) 0%,rgba(255,244,190,.45) 44%,rgba(255,244,190,0) 70%);}
+  #s6 .spirit{left:74%;top:22%;width:9vh;height:9vh;}
+  .petal{position:absolute;top:-6vh;width:1.6vh;height:1.1vh;border-radius:60% 40% 55% 45%;background:#ffd9c4;opacity:.85;
+    animation:ptl linear infinite;will-change:transform;}
+  @keyframes ptl{0%{transform:translateY(0) translateX(0) rotate(0);}50%{transform:translateY(58vh) translateX(-4vw) rotate(160deg);}100%{transform:translateY(118vh) translateX(2vw) rotate(320deg);}}
+  #s6 .center{top:46%;}
+
+  /* 暈影 / 紙紋 / 黑邊 */
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:9;background:radial-gradient(125% 105% at 50% 50%,rgba(0,0,0,0) 56%,rgba(24,14,6,.5) 100%);}
+  #grain{position:absolute;inset:-50%;pointer-events:none;opacity:.08;z-index:9;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .bar-cine{position:absolute;left:0;right:0;height:0;background:#000;z-index:20;pointer-events:none;transition:height .25s cubic-bezier(.7,0,.3,1);}
+  #barTop{top:0;} #barBot{bottom:0;}
+  body.cine #barTop,body.cine #barBot{height:12%;}
+
+  /* 分段流程列 + 控制列（暖紙色） */
+  #bottomUI{position:absolute;left:0;right:0;bottom:0;z-index:25;padding:7px 16px 9px;background:linear-gradient(0deg,rgba(24,16,8,.94) 58%,rgba(24,16,8,0));opacity:0;transition:opacity .5s;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;}
+  #bottomUI.show{opacity:1;}
+  #tlPhases{display:flex;gap:4px;max-width:1000px;margin:0 auto;}
+  .ph{flex:1;cursor:pointer;text-align:center;padding:4px 2px 8px;border-radius:5px;position:relative;transition:background .3s;}
+  .ph:hover{background:rgba(230,200,140,.12);}
+  .ph .dot{width:9px;height:9px;border-radius:50%;background:#4a3a24;margin:0 auto 3px;border:2px solid #6a563a;transition:all .3s;}
+  .ph.done .dot{background:#b99a64;border-color:#d8bc86;}
+  .ph.active .dot{background:#ffe9bd;border-color:#fff;box-shadow:0 0 10px #e8c88a;}
+  .ph .pn{font-size:min(1.15vw,1.5vh);color:#b6a181;white-space:nowrap;letter-spacing:.02em;}
+  .ph.active .pn{color:#ffefd2;font-weight:700;}
+  .ph .pb{position:absolute;left:8%;right:8%;bottom:1px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+  .ph .pb i{display:block;height:100%;width:0;background:#e8c88a;}
+  #tlCtrl{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap;}
+  #tlCtrl button{background:rgba(38,26,14,.85);border:1px solid rgba(210,175,120,.35);color:#f2e4c8;border-radius:5px;padding:5px 12px;font-size:min(1.35vw,1.7vh);cursor:pointer;font-family:inherit;letter-spacing:.03em;}
+  #tlCtrl button:hover{border-color:#e8c88a;color:#fff;}
+  #tlCtrl button.on{background:rgba(230,196,130,.2);border-color:#e8c88a;color:#fff;}
+  #tlCtrl .sep{color:#5c4a30;}
+  #tlCtrl select{background:rgba(38,26,14,.9);border:1px solid rgba(210,175,120,.35);color:#f2e4c8;border-radius:5px;padding:5px 7px;font-size:min(1.2vw,1.55vh);font-family:inherit;max-width:26vw;cursor:pointer;}
+  #tlCtrl select:hover{border-color:#e8c88a;}
+
+  /* 封面：晨空水彩 */
+  #start{position:absolute;inset:0;z-index:40;background:linear-gradient(180deg,#5a9fd6 0%,#8ec3e8 40%,#cfe8f2 62%,#e8f2dc 72%,#9dc283 84%,#6f9a54 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;transition:opacity .8s;}
+  #start.hide{opacity:0;pointer-events:none;}
+  #start .kick{letter-spacing:.5em;color:#3f6288;font-size:min(1.5vw,1.8vh);font-weight:700;}
+  #start h1{font-size:min(4.6vw,5.2vh);font-weight:700;letter-spacing:.08em;color:#2e3d2a;text-shadow:0 .1em .5em rgba(255,255,255,.6);}
+  #start .meta{color:#4a6247;font-size:min(1.6vw,1.9vh);letter-spacing:.06em;}
+  #playBtn{margin-top:1.5vh;padding:1.3vh 5vw;font-size:min(2.1vw,2.4vh);letter-spacing:.3em;text-indent:.3em;color:#3a2b14;cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:8px;background:linear-gradient(180deg,#ffe9b8,#ecc986);box-shadow:0 .8vh 3vh rgba(120,90,40,.4);}
+  #playBtn:hover{filter:brightness(1.06);}
+  #start .keys{margin-top:1.6vh;color:#50684d;font-size:min(1.3vw,1.6vh);letter-spacing:.05em;line-height:1.9;text-align:center;}
+  #start .keys b{color:#33512e;font-weight:700;}
+  #start .vrow{margin-top:1.4vh;color:#3e5a3b;font-size:min(1.5vw,1.8vh);display:flex;align-items:center;gap:.6em;font-weight:700;}
+  #start .vrow select{background:rgba(255,252,240,.92);border:1px solid #a4885c;color:#3a2b14;border-radius:5px;padding:.6vh 1vh;font-size:min(1.4vw,1.7vh);font-family:inherit;max-width:46vw;cursor:pointer;}
+  #startclouds .cloud{opacity:.95;}
+
+  #rotate{display:none;}
+  @media (max-width:860px){
+    #tlPhases{display:none;}
+    #tlCtrl{gap:6px;row-gap:8px;padding:0 2vw;}
+    #tlCtrl button{font-size:14px;padding:9px 13px;}
+    #tlCtrl select{font-size:13px;padding:8px;max-width:42vw;}
+    #bottomUI{padding:8px 6px 12px;}
+    #start h1{font-size:7vw;} #start .meta{font-size:3.5vw;} #start .kick{font-size:3vw;letter-spacing:.3em;}
+    #start .keys{display:none;}
+    #start .vrow{flex-wrap:wrap;justify-content:center;font-size:4vw;gap:.4em;}
+    #start .vrow select{font-size:4vw;padding:10px;max-width:84vw;}
+    #playBtn{font-size:5vw;padding:3.2vw 12vw;}
+    .big{font-size:min(7.4vw,8.6vh)!important;} .mid{font-size:min(5vw,5.8vh)!important;}
+  }
+  @media (max-width:860px) and (orientation:portrait){
+    #rotate{display:flex;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;
+      background:linear-gradient(180deg,#5a9fd6,#cfe8f2 60%,#9dc283);color:#2e3d2a;text-align:center;padding:10vw;}
+    #rotate .ic{font-size:17vw;animation:rotanim 2.6s ease-in-out infinite;}
+    #rotate h2{font-size:6vw;font-weight:700;letter-spacing:.04em;}
+    #rotate p{font-size:4vw;color:#41573e;line-height:1.8;}
+  }
+  @keyframes rotanim{0%,35%{transform:rotate(0);}55%,100%{transform:rotate(90deg);}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 場景1：山苦瓜田・晨空 -->
+  <div class="scene" id="s1"><div class="cam" id="cam1">
+    <div class="sky"></div><div class="sun"></div><div class="mts"></div><div class="rows"></div>
+    <div id="c1a" class="cloud"></div><div id="c1b" class="cloud"></div><div id="c1c" class="cloud"></div>
+    <div class="center" id="q1wrap"><div class="big inkdark" id="q1"></div></div>
+  </div></div>
+
+  <!-- 場景2：黃昏田埂・四村民 -->
+  <div class="scene" id="s2"><div class="cam" id="cam2">
+    <div class="sky"></div><div class="sun"></div><div class="path"></div>
+    <div id="villagers"></div>
+    <div class="lower mid ink" id="s2line">一個問題，被切成<b class="hot" style="color:#ffb37e">四塊</b>。</div>
+  </div></div>
+
+  <!-- 場景3：暮色・紙張如落葉 -->
+  <div class="scene" id="s3"><div class="cam" id="cam3">
+    <div class="sky"></div>
+    <div id="papers"></div>
+    <div class="lower mid ink" id="s3line">六張表，<b style="color:#ffb37e">怎麼也對不完</b>。</div>
+  </div><div id="labels"></div></div>
+
+  <!-- 場景A：書房・帳本對峙 -->
+  <div class="scene" id="sA"><div class="cam" id="camA">
+    <div class="room"></div><div class="glowL"></div><div class="glowR"></div><div class="desk"></div>
+    <div class="conflict">
+      <div class="ledger l"><div class="lh">ERP</div><div class="pg"><div class="ln"></div><div class="ln hot"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>
+      <div class="neq">≠</div>
+      <div class="ledger r"><div class="lh">新得利</div><div class="pg"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln hot"></div><div class="ln"></div></div></div>
+    </div>
+    <div class="lower mid ink" id="sAline">ERP 一個數，新得利另一個數。到底，<b style="color:#ffb37e">信哪一個</b>？</div>
+  </div></div>
+
+  <!-- 場景4：星夜・小屋一盞燈 -->
+  <div class="scene" id="s4"><div class="cam" id="cam4">
+    <div class="sky"></div><div id="starfield"></div><div class="moon"></div><div class="hill"></div>
+    <div id="house"><div class="roof"></div><div class="body"></div><div class="win"></div></div>
+    <div class="center" style="top:38%"><div class="mid ink" id="s4a" style="font-size:min(2.8vw,3.2vh);margin-bottom:1.5vh;color:#c9c2ae">忙了一整天。</div>
+      <div class="big ink" id="s4b">還是不確定——<br>算得<b style="color:#ffb37e">對不對</b>。<span class="cur"></span></div></div>
+  </div></div>
+
+  <!-- 場景B：穀倉・上百木箱 -->
+  <div class="scene" id="sB"><div class="cam" id="camB">
+    <div class="barn"></div><div class="beam"></div>
+    <div id="bswarm"></div>
+    <div class="lower mid ink" id="sBline">而這，只是這週的<b style="color:#ffb37e">其中一個</b>品項。</div>
+  </div></div>
+
+  <!-- 場景5：晨光・光精靈 -->
+  <div class="scene" id="s5"><div class="cam" id="cam5">
+    <div class="sky"></div><div class="sunrise"></div><div class="spirit"></div><div id="sparks5"></div>
+    <div class="center" id="s5wrap"><div class="big" id="s5line" style="color:#4a3016;text-shadow:0 .1em .7em rgba(255,250,230,.85)"><span style="color:#8a7452">如果……</span><br>有一個<span style="color:#b3541e">「懂供應鏈的 AI 同事」</span>？</div></div>
+  </div></div>
+
+  <!-- 場景6：清晨・遞光球（定格） -->
+  <div class="scene" id="s6"><div class="cam" id="cam6">
+    <div class="sky"></div><div class="sun"></div><div class="spirit"></div><div id="petals"></div>
+    <div class="center">
+      <div class="mid" id="askback" style="margin-bottom:1.8vh;color:#5d7050"></div>
+      <div class="big" id="ans" style="color:#33421f;text-shadow:0 .1em .6em rgba(255,255,240,.9)"></div>
+      <div class="big" id="slogan" style="opacity:0;margin-top:2vh;letter-spacing:.3em;color:#b3541e;text-shadow:0 .1em .6em rgba(255,255,240,.9)">隨問，隨答。</div>
+    </div>
+  </div></div>
+
+  <div id="clock">09:14</div>
+  <div id="darkness"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div class="bar-cine" id="barTop"></div>
+  <div class="bar-cine" id="barBot"></div>
+
+  <div id="bottomUI">
+    <div id="tlPhases"></div>
+    <div id="tlCtrl">
+      <button id="btnPrev">⏮ 上一段</button>
+      <button id="btnPlay2">⏸ 暫停</button>
+      <button id="btnNext2">下一段 ⏭</button>
+      <span class="sep">｜</span>
+      <button id="btnSpeed">速度 ×1</button>
+      <span class="sep">｜</span>
+      <button id="btnMute2" class="on">🔊 音樂</button>
+      <select id="styleSel" title="音樂風格"></select>
+      <button id="btnNarr2" class="on">🗣 旁白</button>
+      <select id="langSel" title="旁白語言"></select>
+      <button id="btnReplay2">↻ 重播</button>
+    </div>
+  </div>
+
+  <div id="start">
+    <div id="startclouds"><div id="c0a" class="cloud"></div><div id="c0b" class="cloud"></div></div>
+    <div class="kick">SUPPLY CHAIN ‧ 開場 ‧ 吉卜力風</div>
+    <h1>最簡單的問題，最難的答案</h1>
+    <div class="meta">含旁白約 1～1.5 分鐘 ‧ 關閉旁白約 60 秒 ‧ 建議全螢幕</div>
+    <button id="playBtn">▶ 開始</button>
+    <div class="keys"><b>空白鍵</b> 暫停／繼續　　<b>→ / 點擊</b> 下一段　　<b>R</b> 重播　　<b>音樂🔊</b> M　　<b>旁白🗣</b> N</div>
+    <div class="vrow">🌐 旁白語言：<select id="langSel0" title="旁白語言"></select>　🎵 音樂：<select id="styleSel0" title="音樂風格"></select></div>
+  </div>
+</div>
+
+<div id="rotate"><div class="ic">📱</div><h2>請將手機橫放觀看</h2><p>這是 16:9 電影規格的開場影片<br>橫放才能完整、清晰呈現</p></div>
+
+<script>
+'use strict';
+(function(){
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+
+// ---------- 時間軸 ----------
+const DUR=[5,11,10,7,5,7,9,4];
+const B=[0];DUR.forEach(d=>B.push(B[B.length-1]+d));
+const TOTAL=B[B.length-1];
+const FADE=0.45;
+let t=0,playing=false,started=false,lastTs=0,VW=9.6;
+
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const easeIO=x=>{x=clamp(x,0,1);return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const easeOut=x=>{x=clamp(x,0,1);return 1-Math.pow(1-x,3);};
+function pw(times,vals){if(t<=times[0])return vals[0];for(let i=1;i<times.length;i++){if(t<=times[i]){const p=(t-times[i-1])/(times[i]-times[i-1]);return vals[i-1]+(vals[i]-vals[i-1])*smooth(p);}}return vals[vals.length-1];}
+
+// ---------- 版面 ----------
+let _lw=0,_lh=0;
+function layout(){const W=innerWidth,H=innerHeight;if(W<2||H<2)return;let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9;}stage.style.width=w+'px';stage.style.height=h+'px';stage.style.left=(W-w)/2+'px';stage.style.top=(H-h)/2+'px';VW=w/100;stage.style.setProperty('--vw',VW+'px');}
+function checkLayout(){if(innerWidth!==_lw||innerHeight!==_lh){_lw=innerWidth;_lh=innerHeight;layout();}}
+addEventListener('resize',layout);addEventListener('load',layout);
+
+// ---------- 雲朵（場景1 + 封面） ----------
+function mkCloud(el,scale,x,y){if(!el)return;el.style.left=x+'%';el.style.top=y+'%';el.style.width=(30*scale)+'vh';el.style.height=(9*scale)+'vh';
+  const blobs=[[0,34,46,64],[18,10,52,72],[52,16,46,66],[30,0,40,58],[70,40,34,48]];
+  el.innerHTML=blobs.map(b=>'<i style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%"></i>').join('');}
+mkCloud($('c1a'),1.15,6,8);mkCloud($('c1b'),0.8,46,17);mkCloud($('c1c'),1.0,72,5);
+mkCloud($('c0a'),1.1,5,7);mkCloud($('c0b'),0.85,68,13);
+
+// ---------- 場景2：四村民（SVG 人形＋名牌） ----------
+const DEPTS=['倉管','生管','採購','品管'];
+const VILC=['#4a7fb5','#4a9a5e','#c8792e','#8a5ea8']; // 藍/綠/橘/紫（水彩調）
+function vilSVG(col){return '<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">'
+ +'<ellipse cx="50" cy="144" rx="30" ry="5" fill="rgba(30,20,8,.35)"/>'
+ +'<path d="M30 142 Q26 92 40 78 L60 78 Q74 92 70 142 Z" fill="'+col+'"/>'                    // 袍身
+ +'<circle cx="50" cy="58" r="16" fill="#f0c9a0"/>'                                            // 頭
+ +'<path d="M22 52 Q50 22 78 52 L70 54 Q50 36 30 54 Z" fill="#d8b26a"/>'                       // 斗笠
+ +'<ellipse cx="50" cy="52" rx="30" ry="6" fill="#c9a054"/>'
+ +'<path d="M33 84 Q22 100 26 116" stroke="'+col+'" stroke-width="9" fill="none" stroke-linecap="round"/>'  // 手臂
+ +'<path d="M67 84 Q78 100 74 116" stroke="'+col+'" stroke-width="9" fill="none" stroke-linecap="round"/>'
+ +'</svg>';}
+(function(){const w=$('villagers');DEPTS.forEach((d,i)=>{const v=document.createElement('div');v.className='vil';v.innerHTML='<div class="plaque">'+d+'</div>'+vilSVG(VILC[i]);w.appendChild(v);});})();
+const vilEls=[...document.querySelectorAll('.vil')];
+const deptEls=[...document.querySelectorAll('.plaque')];
+let qTarget=-1; // 場景2：旁白目前點名到第幾位（-1＝尚未點名）
+
+// ---------- 場景3：飄落紙張 + 六張表名紙卡 ----------
+(function(){const w=$('papers');for(let k=0;k<26;k++){const p=document.createElement('div');p.className='paper';
+  const sz=3.6+Math.random()*4.4;p.style.width=sz+'vh';p.style.height=sz*1.28+'vh';
+  p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(7+Math.random()*8)+'s';
+  p.style.animationDelay=(-Math.random()*14)+'s';p.style.opacity=(0.5+Math.random()*0.5).toFixed(2);
+  w.appendChild(p);}})();
+const LBL=['庫存表','預估表','交期表','採購單','驗收紀錄','品檢記錄'];
+const LBL_AT=[0.7,1.5,2.3,3.1,3.9,4.7];
+const lblShown=[0,0,0,0,0,0];
+const TPOS=[[10,22,-5],[40,14,3],[68,24,-3],[16,52,4],[45,44,-4],[70,54,5]]; // [left%,top%,rot]
+const lblEls=[];LBL.forEach((txt,k)=>{const d=document.createElement('div');d.className='tcard';d.textContent=txt;
+  d.style.left=TPOS[k][0]+'%';d.style.top=TPOS[k][1]+'%';d.style.transform+=' rotate('+TPOS[k][2]+'deg)';
+  $('labels').appendChild(d);lblEls.push(d);});
+
+// ---------- 場景4：星空 ----------
+(function(){const sf=$('starfield');let sh=[];for(let k=0;k<110;k++){const x=Math.random()*178-3,y=Math.random()*60,s=Math.random();
+  sh.push(x+'vw '+y+'vh 0 '+(s*0.16)+'vh rgba(255,250,230,'+(0.35+s*0.6).toFixed(2)+')');}
+  sf.style.boxShadow=sh.join(',');})();
+
+// ---------- 場景B：木箱海 ----------
+const bcards=[];
+(function(){const bw=$('bswarm');if(!bw)return;const N=140,hero=Math.floor(N*0.46);
+  for(let k=0;k<N;k++){const d=document.createElement('div');d.className='bcard'+(k===hero?' hero':'');d.dataset.delay=(k===hero?0:(0.4+Math.random()*3.8)).toFixed(2);bw.appendChild(d);bcards.push(d);}})();
+
+// ---------- 場景5/6：光點與花瓣 ----------
+(function(){const w=$('sparks5');for(let k=0;k<10;k++){const s=document.createElement('div');s.className='spark';
+  s.style.left=(30+Math.random()*40)+'%';s.style.top=(30+Math.random()*40)+'%';
+  s.style.animationDelay=(Math.random()*3)+'s';w.appendChild(s);}})();
+(function(){const w=$('petals');for(let k=0;k<14;k++){const p=document.createElement('div');p.className='petal';
+  p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(9+Math.random()*7)+'s';
+  p.style.animationDelay=(-Math.random()*16)+'s';w.appendChild(p);}})();
+
+// ---------- 打字機 ----------
+function typeInto(el,text,startLs,cps,ls,showCursor){
+  const n=Math.floor(clamp((ls-startLs)*cps,0,text.length));
+  el.innerHTML=text.slice(0,n).replace(/\n/g,'<br>')+(showCursor?'<span class="cur"></span>':'');
+  return n>=text.length;
+}
+
+// ============================================================
+//  音樂（Web Audio 合成）— 預設溫暖鋼琴
+// ============================================================
+const M={ctx:null,master:null,mlp:null,lim:null,bus:null,padOsc:[],padGain:null,padFilt:null,revWet:null,muted:false,vol:0.42,sched:0,beat:0};
+const STYLES={
+ piano:{name:'🎹 溫暖鋼琴',padMul:0.55,cutMul:1.5,pianoMul:2.0,pulseMul:0.3,rev:0.62,arp:0,bell:0},
+ cinematic:{name:'🎬 電影弦樂',padMul:1,cutMul:1,pianoMul:1,pulseMul:1,rev:0.55,arp:0,bell:0},
+ ambient:{name:'🌌 空靈氛圍',padMul:1.4,cutMul:0.85,pianoMul:0.7,pulseMul:0.1,rev:1.0,arp:0,bell:1},
+ tech:{name:'⚡ 輕快科技',padMul:0.7,cutMul:1.7,pianoMul:0.5,pulseMul:0.75,rev:0.32,arp:1,bell:0}
+};
+let styleKey='piano';const ST=()=>STYLES[styleKey];
+function applyStyle(k){if(!STYLES[k])return;styleKey=k;const a=$('styleSel'),b=$('styleSel0');if(a)a.value=k;if(b)b.value=k;if(M.revWet)M.revWet.gain.value=ST().rev;if(M.ctx)musicScene(sceneAt(t));}
+function buildStyleSel(){['styleSel','styleSel0'].forEach(id=>{const sel=$(id);if(!sel)return;sel.innerHTML='';Object.keys(STYLES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STYLES[k].name;sel.appendChild(o);});sel.value=styleKey;});}
+buildStyleSel();
+function _impulse(c,dur,decay){const len=Math.floor(c.sampleRate*dur);const b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}return b;}
+function initAudio(){if(M.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=M.ctx=new AC();
+  M.master=c.createGain();M.master.gain.value=M.vol;
+  M.mlp=c.createBiquadFilter();M.mlp.type='lowpass';M.mlp.frequency.value=5200;M.master.connect(M.mlp);
+  M.lim=c.createDynamicsCompressor();M.lim.threshold.value=-3;M.lim.knee.value=0;M.lim.ratio.value=20;M.lim.attack.value=0.003;M.lim.release.value=0.25;M.mlp.connect(M.lim);M.lim.connect(c.destination);
+  M.bus=c.createGain();M.bus.connect(M.master);
+  try{const conv=c.createConvolver();conv.buffer=_impulse(c,2.6,2.4);const w=c.createGain();w.gain.value=ST().rev;M.revWet=w;M.bus.connect(conv);conv.connect(w);w.connect(M.master);}
+  catch(e){const dly=c.createDelay(1);dly.delayTime.value=0.35;const fb=c.createGain();fb.gain.value=0.32;const w=c.createGain();w.gain.value=ST().rev*0.55;M.revWet=w;M.bus.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(w);w.connect(M.master);}
+  M.padFilt=c.createBiquadFilter();M.padFilt.type='lowpass';M.padFilt.frequency.value=1100;M.padFilt.Q.value=0.5;
+  M.padGain=c.createGain();M.padGain.gain.value=0;M.padFilt.connect(M.padGain);M.padGain.connect(M.bus);
+  [146.83,174.61,220,293.66].forEach((f,k)=>{const o=c.createOscillator();o.type=k%2?'triangle':'sine';o.frequency.value=f;const g=c.createGain();g.gain.value=0.2;o.connect(g);g.connect(M.padFilt);o.start();const o2=c.createOscillator();o2.type='sine';o2.frequency.value=f*1.004;const g2=c.createGain();g2.gain.value=0.11;o2.connect(g2);g2.connect(M.padFilt);o2.start();o._d=o2;M.padOsc.push(o);});
+  M.sched=c.currentTime+0.1;}
+function thump(t0,v){const c=M.ctx;const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(46,t0+0.25);const g=c.createGain();g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.42);o.connect(g);g.connect(M.master);o.start(t0);o.stop(t0+0.46);}
+function padChord(fr){if(!M.ctx)return;const now=M.ctx.currentTime;M.padOsc.forEach((o,k)=>{if(fr[k]!=null){o.frequency.setTargetAtTime(fr[k],now,0.5);if(o._d)o._d.frequency.setTargetAtTime(fr[k]*1.004,now,0.5);}});}
+function piano(t0,f,v,dur){const c=M.ctx;dur=dur||2.6;const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);const o=c.createOscillator();o.type='sine';o.frequency.value=f;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=f*2.001;const g2=c.createGain();g2.gain.value=0.16;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(M.bus);o.start(t0);o2.start(t0);o.stop(t0+dur+0.1);o2.stop(t0+dur+0.1);}
+function pianoChord(t0,fr,v){fr.forEach((f,k)=>piano(t0+k*0.09,f,v*0.7,3.4));}
+function subPulse(t0,v){const c=M.ctx;const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(76,t0);o.frequency.exponentialRampToValueAtTime(44,t0+0.18);const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.001,t0+0.5);o.connect(g);g.connect(M.master);o.start(t0);o.stop(t0+0.55);}
+const CHORDS=[[146.83,174.61,220,293.66],[146.83,174.61,220,261.63],[146.83,174.61,220,311.13],[146.83,174.61,207.65,311.13],[146.83,220,293.66,440],[110,146.83,174.61,220],[116.54,146.83,174.61,233.08],[174.61,220,261.63,349.23]];
+const PADLV=[0.07,0.08,0.12,0.115,0.045,0.1,0.095,0.1];
+const PADCUT=[1100,1300,1600,1400,800,1150,2600,3200];
+function musicScene(i){if(!M.ctx)return;const c=M.ctx,now=c.currentTime,st=ST();padChord(CHORDS[i]||CHORDS[0]);
+  M.padGain.gain.cancelScheduledValues(now);M.padGain.gain.setValueAtTime(M.padGain.gain.value,now);
+  if(i!==2)M.padGain.gain.linearRampToValueAtTime(PADLV[i]*st.padMul,now+1.3);
+  M.padFilt.frequency.setTargetAtTime(PADCUT[i]*st.cutMul,now,0.9);
+  if(i===6)pianoChord(now+0.2,[233.08,293.66,349.23,466.16],0.085*st.pianoMul);
+  if(i===7)pianoChord(now+0.2,[349.23,440,523.25],0.08*st.pianoMul);}
+function musicTick(){if(!M.ctx)return;const c=M.ctx;if(!playing)return;if(c.state==='suspended'){c.resume();return;}const i=sceneAt(t),ls=t-B[i],st=ST();
+  const P=(t0,f,v,d)=>piano(t0,f,v*st.pianoMul,d);const SP=(t0,v)=>{if(st.pulseMul>0.01)subPulse(t0,v*st.pulseMul);};
+  if(i===2&&M.padGain){const rise=Math.min(1,ls/9);const trem=1+0.14*Math.sin(c.currentTime*5.5);M.padGain.gain.value=(0.05+0.1*rise)*trem*st.padMul;M.padFilt.frequency.value=(850+rise*1500)*st.cutMul;}
+  const ARP=[392.0,440,523.25,587.33,659.25];
+  while(M.sched<c.currentTime+0.2){const tt=M.sched;
+    if(i===0){if(M.beat%16===0)P(tt,392.0,0.06,3.2);if(M.beat%16===9)P(tt,329.63,0.045,3);}
+    else if(i===1){if(M.beat%8===0)SP(tt,0.15);if(M.beat%16===6)P(tt,293.66,0.055,2.8);}
+    else if(i===2){const d=2+Math.floor(ls/3);if(M.beat%Math.max(2,7-d)===0)SP(tt,0.14);if(M.beat%14===0)P(tt,311.13,0.05,2.2);}
+    else if(i===3){if(M.beat%4===0)P(tt,(M.beat/4)%2?293.66:311.13,0.06,1.6);if(M.beat%8===0)SP(tt,0.13);}
+    else if(i===4){if(M.beat%26===0)P(tt,349.23,0.06,3.8);}
+    else if(i===5){const d=Math.floor(ls/2);if(M.beat%Math.max(3,8-d)===0)SP(tt,0.2);if(M.beat%16===0)P(tt,174.61,0.06,2.4);}
+    else if(i===6){if(M.beat%6===0)P(tt,[233.08,293.66,349.23,466.16][(M.beat/6)%4|0],0.075,2.8);}
+    else if(i===7){if(M.beat%8===0)P(tt,[349.23,440,523.25][(M.beat/8)%3|0],0.07,3);}
+    if(st.arp&&i!==4&&M.beat%2===0)piano(tt,ARP[(M.beat/2)%ARP.length|0]*(i>=6?1.5:1),0.02,0.5);
+    if(st.bell&&M.beat%24===0)piano(tt,[784,880,1047][(M.beat/24)%3|0],0.028,4.2);
+    M.sched+=60/120/2;M.beat++;}}
+
+// ============================================================
+//  旁白（多語言 + Dori 真人音檔）
+// ============================================================
+const LANG={
+ zh:{name:'中文',code:'zh-TW',
+  narr:[
+   '同事順口一問：山苦瓜，下週會不會缺貨？',
+   '問題丟到我們供應鏈，這題的答案，就得湊齊四塊拼圖：倉管，庫存還有多少？生管，原料夠不夠？採購，下一批哪天到？品管，檢驗報告何時出？我手上只有其中一塊，剩下的，得一個個去問同事。',
+   '當然我也可以自己查，但光是翻資料，就得攤開庫存表、預估表、交期表、採購單、驗收紀錄、品檢記錄——六張表一張一張比對，耗掉一整個下午。',
+   '更麻煩的是，ERP 跟 新得利，兩邊數字還對不起來。到底該信哪一個？',
+   '天黑了，忙了一整天。我最放不下的還是——這個答案，真的對嗎？',
+   '而山苦瓜，只是這週要顧的幾百個品項，其中一個而已。',
+   '那如果，有一位真正懂供應鏈的 AI 同事，能即時回答這些問題呢？同事問一句，剩下的，都交給它。',
+   '同樣的問題，同事再問一次。這一次，幾秒就有答案。同事隨問，AI 隨答——我們，省下很多的時間。'],
+  q:'山苦瓜，下週會不會缺貨？',ans:'「不會。我幫你看過了。」',slogan:'隨問，隨答。',
+  depts:['倉管','生管','採購','品管'],tables:['庫存表','預估表','交期表','採購單','驗收紀錄','品檢記錄'],
+  s2:'一個問題，被切成<b style="color:#ffb37e">四塊</b>。',
+  s3:'六張表，<b style="color:#ffb37e">怎麼也對不完</b>。',
+  sA:'ERP 一個數，新得利另一個數。到底，<b style="color:#ffb37e">信哪一個</b>？',
+  s4a:'忙了一整天。',s4b:'還是不確定——<br>算得<b style="color:#ffb37e">對不對</b>。<span class="cur"></span>',
+  sB:'而這，只是這週的<b style="color:#ffb37e">其中一個</b>品項。',
+  s5:'<span style="color:#8a7452">如果……</span><br>有一個<span style="color:#b3541e">「懂供應鏈的 AI 同事」</span>？'},
+ en:{name:'English',code:'en-US',
+  narr:[
+   "A colleague casually asks: bitter gourd — will we run out next week?",
+   "The question lands on supply chain — and the answer is a four-piece puzzle: Warehouse, how much stock is left? Planning, do we have enough raw material? Purchasing, when does the next batch arrive? QC, when's the inspection report ready? I only hold one of those pieces — the rest, I ask for, colleague by colleague.",
+   "Sure, I could look it up myself — but just digging through the data means opening the stock sheet, the forecast, the lead-time sheet, purchase orders, receiving records, QC logs — six sheets, cross-checked one by one, a whole afternoon gone.",
+   "Worse still, ERP and the second inventory system don't even agree. Which number do I trust?",
+   "Night falls. A whole day's work. And what I still can't shake is — is this answer even right?",
+   "And bitter gourd is just one of the hundreds of items I'm watching this week.",
+   "But what if there were an AI teammate who truly understood supply chain — and could answer these questions instantly? A colleague just asks, and it handles the rest.",
+   "The same question, asked again by a colleague. This time, the answer comes in seconds. They ask, it answers — and we get a lot of time back."],
+  q:'Bitter gourd — will we run out next week?',ans:'“No. I’ve already checked for you.”',slogan:'Ask anytime. Answered instantly.',
+  depts:['Warehouse','Planning','Purchasing','QC'],tables:['Stock','Forecast','Lead-time','PO','Receiving','QC log'],
+  s2:'One question, <b style="color:#ffb37e">split four ways</b>.',
+  s3:'Six sheets that <b style="color:#ffb37e">never reconcile</b>.',
+  sA:'ERP says one number, 新得利 another. <b style="color:#ffb37e">Which do I trust</b>?',
+  s4a:"A whole day's work.",s4b:'Still not sure the numbers <b style="color:#ffb37e">add up</b>.<span class="cur"></span>',
+  sB:'And this is just <b style="color:#ffb37e">one item</b> this week.',
+  s5:'<span style="color:#8a7452">What if…</span><br>there were an <span style="color:#b3541e">AI that truly knows supply chain</span>?'},
+ ja:{name:'日本語',code:'ja-JP',
+  narr:[
+   '同僚が軽く一言。ゴーヤ、来週は欠品する？',
+   '問題はサプライチェーンに回ってくる。その答えは、四つのピースを揃えないと出ない。倉庫管理、在庫はあといくつ？生産管理、原料は足りる？購買、次のロットはいつ入る？品質管理、検査報告はいつ出る？私が持っているのは、そのうちのひとつだけ。残りは、同僚に一人ずつ聞いて回る。',
+   'もちろん自分で調べてもいい。でも資料をめくるだけでも、在庫表、予測表、納期表、発注書、検収記録、品質検査記録——六枚の表を広げて、一枚ずつ照合して、午後がまるごと消える。',
+   '厄介なのは、ERPと別の在庫システムで数字が合わないこと。どちらを信じればいい？',
+   '日が暮れ、丸一日働いた。それでも引っかかるのは——この答え、本当に正しい？',
+   'そしてゴーヤは、今週見るべき数百の品目のひとつにすぎない。',
+   'もし、サプライチェーンを本当に理解したAIの同僚がいて、こうした質問に即座に答えてくれたら？同僚はひと言聞くだけ、あとは全部任せられる。',
+   '同じ質問を、同僚がもう一度。今度は数秒で答えが出る。彼が聞けば、AIが答える——そして私たちは、多くの時間を取り戻す。'],
+  q:'ゴーヤ、来週は欠品する？',ans:'「いいえ。確認しておきました。」',slogan:'聞けば、すぐ答える。',
+  depts:['倉庫','生産','購買','品質'],tables:['在庫表','予測表','納期表','発注書','検収記録','品質検査'],
+  s2:'ひとつの質問が、<b style="color:#ffb37e">四つに分かれる</b>。',
+  s3:'六枚の表が、<b style="color:#ffb37e">どうしても合わない</b>。',
+  sA:'ERPとひとつ、新得利と別の数字。<b style="color:#ffb37e">どっちを信じる</b>？',
+  s4a:'丸一日働いた。',s4b:'それでも確信が持てない——<br>数字は<b style="color:#ffb37e">合っているか</b>。<span class="cur"></span>',
+  sB:'これは、今週の<b style="color:#ffb37e">ひとつの品目</b>にすぎない。',
+  s5:'<span style="color:#8a7452">もし……</span><br><span style="color:#b3541e">「サプライチェーンを理解したAIの同僚」</span>がいたら？'}
+};
+LANG.dori=Object.assign({},LANG.zh,{name:'Dori 真人配音'});
+let lang='dori',L=LANG[lang];
+let NARR=L.narr;
+const N={on:true,active:false,voice:null,pending:null,guard:null,poll:null,cur:null,curClip:null,sup:('speechSynthesis' in window)};
+const VO=[];for(let _i=0;_i<8;_i++){const a=new Audio('audio/s'+(_i+1)+'.mp3');a.preload='auto';VO.push(a);}
+const NARR_ZH=LANG.zh.narr;
+const _frac=(txt,names)=>names.map(n=>{const idx=txt.indexOf(n);return idx<0?1:idx/txt.length;});
+const VO2FRAC=_frac(NARR_ZH[1],DEPTS);
+const VO3FRAC=_frac(NARR_ZH[2],LBL);
+function useVO(i){return N.on&&lang==='dori'&&VO[i]&&!VO[i].error;}
+function playClip(i){const a=VO[i];if(!a){if(N.sup)doSpeak(i);return;}N.curClip=a;N.active=true;duck();
+  try{a.currentTime=0;a.playbackRate=speed;}catch(e){}
+  a._rz=0;
+  clearTimeout(N.guard);N.guard=setTimeout(()=>{if(N.curClip===a){N.active=false;duck();}},40000);
+  a.onended=()=>{if(N.curClip!==a)return;if(a.duration&&a.currentTime<a.duration-0.6&&(a._rz=a._rz+1)<=3){const pp=a.play();if(pp&&pp.catch)pp.catch(()=>{});return;} clearTimeout(N.guard);N.active=false;duck();};
+  a.onerror=()=>{if(N.curClip===a){N.curClip=null;clearTimeout(N.guard);if(N.sup)doSpeak(i);else{N.active=false;duck();}}};
+  const p=a.play();if(p&&p.catch)p.catch(()=>{});}
+function allVoices(){return N.sup?speechSynthesis.getVoices():[];}
+function pickVoice(){if(!N.sup)return;const all=allVoices();const rx=new RegExp('^'+(lang==='dori'?'zh':lang),'i');const full=L.code.toLowerCase().replace('_','-');
+  const vs=all.filter(v=>rx.test(v.lang));
+  const exact=vs.filter(v=>v.lang.toLowerCase().replace('_','-')===full);const pool=exact.length?exact:vs;
+  N.voice=pool.find(v=>/online|natural|neural|曉|雲/i.test(v.name))||pool.find(v=>/google/i.test(v.name))||pool.find(v=>!/hanhan/i.test(v.name))||pool[0]||vs[0]||null;}
+function applyLang(code){if(!LANG[code])return;lang=code;L=LANG[code];NARR=L.narr;
+  const set=(id,html)=>{const el=$(id);if(el)el.innerHTML=html;};
+  set('s2line',L.s2);set('s3line',L.s3);set('sAline',L.sA);set('s4a',L.s4a);set('s4b',L.s4b);set('sBline',L.sB);set('s5line',L.s5);
+  const sl=$('slogan');if(sl)sl.textContent=L.slogan;
+  deptEls.forEach((el,k)=>{if(L.depts[k])el.textContent=L.depts[k];});
+  lblEls.forEach((el,k)=>{if(L.tables[k])el.textContent=L.tables[k];});
+  const a=$('langSel'),b=$('langSel0');if(a)a.value=code;if(b)b.value=code;
+  pickVoice();
+  if(typeof syncSpeedBtn==='function')syncSpeedBtn();
+  if(started)speak(sceneAt(t));}
+function buildLangSel(){['langSel','langSel0'].forEach(id=>{const sel=$(id);if(!sel)return;sel.innerHTML='';Object.keys(LANG).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent='🌐 '+LANG[k].name;sel.appendChild(o);});sel.value=lang;});}
+if(N.sup){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+buildLangSel();
+function duck(){if(!M.master)return;const tgt=M.muted?0:(N.on&&N.active?M.vol*0.22:M.vol);try{M.master.gain.setTargetAtTime(tgt,M.ctx.currentTime,0.12);}catch(e){M.master.gain.value=tgt;}}
+function stopNarr(){clearTimeout(N.pending);clearTimeout(N.guard);clearInterval(N.poll);N.cur=null;
+  if(N.curClip){try{N.curClip.pause();N.curClip.onended=N.curClip.onerror=null;}catch(e){}N.curClip=null;}
+  if(N.sup)speechSynthesis.cancel();N.active=false;duck();}
+function doSpeak(i){const txt=NARR[i];if(!txt)return;
+  const parts=[];(txt.match(/[^。．.！!？?]+[。．.！!？?]?/g)||[txt]).forEach(function(seg){seg=seg.trim();if(!seg)return;if(seg.length<=42){parts.push(seg);}else{(seg.match(/[^、，,；;：—]+[、，,；;：—]*/g)||[seg]).forEach(function(s){s=s.trim();if(s)parts.push(s);});}});
+  const token={};N.cur=token;let idx=0;
+  const next=()=>{if(N.cur!==token)return;clearTimeout(N.guard);if(idx>=parts.length){if(i===2)lblShown.fill(1);if(i===1)qTarget=3;N.active=false;duck();return;}
+    const chunk=parts[idx++];let spk=chunk;if(/^zh/i.test(L.code))spk=spk.replace(/AI/g,'A I');
+    if(i===2)for(let k=0;k<LBL.length;k++){if(chunk.indexOf(LBL[k])>=0||(L.tables[k]&&chunk.toLowerCase().indexOf(L.tables[k].toLowerCase())>=0))lblShown[k]=1;}
+    if(i===1)for(let k=0;k<DEPTS.length;k++){if(chunk.indexOf(DEPTS[k])>=0||(L.depts[k]&&chunk.toLowerCase().indexOf(L.depts[k].toLowerCase())>=0))qTarget=k;} // 唸到哪位村民就發亮到哪位
+    const u=new SpeechSynthesisUtterance(spk);if(N.voice)u.voice=N.voice;u.lang=L.code;u.rate=(i<=3?0.97:1.0);u.pitch=1.0;u.volume=1;
+    u.onend=u.onerror=()=>{if(N.cur===token)next();};
+    N.guard=setTimeout(()=>{if(N.cur===token){N.active=false;duck();}},14000);
+    try{speechSynthesis.speak(u);}catch(e){next();}};
+  next();}
+function speak(i){stopNarr();if(!N.on)return;
+  if(useVO(i)){N.active=true;duck();N.pending=setTimeout(()=>playClip(i),300);return;}
+  if(!N.sup)return;const txt=NARR[i];if(!txt)return;N.active=true;duck();N.pending=setTimeout(()=>doSpeak(i),450);}
+function speakNow(i){if(!N.on)return;stopNarr();
+  if(useVO(i)){N.active=true;duck();playClip(i);return;}
+  if(!N.sup)return;const txt=NARR[i];if(!txt)return;N.active=true;duck();doSpeak(i);}
+
+// ============================================================
+//  場景切換
+// ============================================================
+function sceneAt(tt){for(let i=0;i<DUR.length;i++){if(tt<B[i+1]-1e-6)return i;}return DUR.length-1;}
+let curScene=-1;
+const SCENES=[...document.querySelectorAll('.scene')];
+function onEnter(i){
+  if(i===0){$('clock').textContent='09:14';}
+  if(i===4){$('clock').textContent='21:47';}
+  if(i===2)lblShown.fill(0);
+  if(i===1)qTarget=-1;
+  musicScene(i);speak(i);
+}
+
+// ============================================================
+//  渲染
+// ============================================================
+function sceneOpacity(i){const s=B[i],e=B[i+1];
+  let inn=(i===0)?smooth(t/1.0):smooth((t-s)/FADE);
+  let out=(i===DUR.length-1)?1:(1-smooth((t-(e-FADE))/FADE));
+  return clamp(inn*out,0,1);}
+function render(){
+  const i=sceneAt(t);
+  if(i!==curScene){curScene=i;if(started)onEnter(i);}
+  for(let k=0;k<SCENES.length;k++)SCENES[k].style.opacity=sceneOpacity(k).toFixed(3);
+  const ls=t-B[i];
+  // 真人旁白模式：依音檔進度同步（場景2 村民發亮 / 場景3 表名）
+  if(N.on&&lang==='dori'&&i===1&&VO[1]&&!VO[1].paused){const d=VO[1].duration||0,ct=VO[1].currentTime;
+    if(d)for(let k=DEPTS.length-1;k>=0;k--){if(ct>=VO2FRAC[k]*d){qTarget=k;break;}}}
+  if(N.on&&lang==='dori'&&i===2&&VO[2]&&!VO[2].paused){const d=VO[2].duration||0,ct=VO[2].currentTime;if(d)for(let k=0;k<LBL.length;k++)if(ct>=VO3FRAC[k]*d)lblShown[k]=1;}
+
+  // 情緒弧線：微暗化（吉卜力各幕自帶天色，只需輕微加深中段）
+  $('darkness').style.opacity=pw(B,[0,0.04,0.12,0.22,0.28,0.24,0.05,0,0]).toFixed(3);
+
+  // 時鐘
+  $('clock').textContent=(i>=4)?'21:47':'09:14';
+  $('clock').style.opacity=(((i===0)?smooth((ls-0.3)/1):(i===4)?smooth(ls/0.4):0)*sceneOpacity(i)).toFixed(3);
+
+  // 場景1：晨空問句（打字機）＋雲慢飄＋緩推近
+  {const done=typeInto($('q1'),L.q,0.4,9,ls,true);
+   $('cam1').style.transform='scale('+(1.0+0.06*easeIO(clamp((ls-1)/5,0,1)))+')';
+   ['c1a','c1b','c1c'].forEach((id,k)=>{const el=$(id);if(el)el.style.transform='translateX('+(ls*(0.35+k*0.18))+'vh)';});
+   if(done&&!q1done){q1done=true;if(M.ctx)thump(M.ctx.currentTime,0.5);}
+  }
+
+  // 場景2：四村民（一開場全在、唸到誰誰發亮）
+  {const ti=N.on?qTarget:Math.min(3,Math.floor(ls/2.5));
+   vilEls.forEach((el,k)=>{el.classList.toggle('lit',k<=ti&&ti>=0);});
+   $('s2line').style.opacity=smooth((ls-1.0)/1.0).toFixed(3);
+   $('cam2').style.transform='scale('+(1.0+0.05*easeIO(clamp(ls/10,0,1)))+')';
+  }
+
+  // 場景3：紙張落葉＋表名紙卡（唸到才浮現）
+  {lblEls.forEach((el,k)=>{el.classList.toggle('on',N.on?!!lblShown[k]:smooth((ls-LBL_AT[k])/0.7)>0.5);});
+   if(N.on){$('s3line').style.transition='opacity .8s ease';$('s3line').style.opacity=lblShown.every(Boolean)?'1':'0';}else{$('s3line').style.transition='none';$('s3line').style.opacity=smooth((ls-5.0)/1.0).toFixed(3);}
+   $('cam3').style.transform='scale('+(1.0+0.07*easeIO(clamp(ls/10,0,1)))+')';
+  }
+
+  // 場景A：帳本對峙
+  {$('sAline').style.opacity=smooth((ls-1.4)/1.0).toFixed(3);
+   $('camA').style.transform='scale('+(1.0+0.05*easeIO(clamp(ls/7,0,1)))+')';
+  }
+
+  // 場景4：星夜小屋
+  {$('cam4').style.transform='scale('+(1.0+0.04*easeIO(clamp(ls/5,0,1)))+')';}
+
+  // 場景B：木箱海
+  {bcards.forEach(d=>{d.style.opacity=smooth((ls-(+d.dataset.delay))/0.6).toFixed(2);});
+   $('sBline').style.opacity=smooth((ls-3.6)/1.0).toFixed(3);
+   $('camB').style.transform='scale('+(1.05-0.05*easeOut(clamp(ls/4,0,1)))+')';
+  }
+
+  // 場景5：晨光光精靈
+  {$('cam5').style.transform='scale('+(1.0+0.04*easeIO(clamp(ls/9,0,1)))+')';}
+
+  // 場景6：回答＋slogan（定格）
+  {typeInto($('askback'),L.q,0.0,16,ls,false);
+   typeInto($('ans'),L.ans,0.9,11,ls,true);
+   $('slogan').style.opacity=smooth((ls-2.1)/0.8).toFixed(3);
+  }
+
+  // 分段流程列
+  if(tlPhasesEl){const ch=tlPhasesEl.children;const af=N.on?clamp(segElapsed/estDur(i),0,1):clamp((t-B[i])/DUR[i],0,1);for(let j=0;j<ch.length;j++){ch[j].classList.toggle('active',j===i);ch[j].classList.toggle('done',j<i);ch[j].querySelector('.pb i').style.width=(j<i?100:(j===i?af*100:0))+'%';}
+    if(bp2)bp2.textContent=(playing&&t<TOTAL)?'⏸ 暫停':'▶ 播放';}
+}
+let q1done=false;
+
+// ---------- 主迴圈 ----------
+let segElapsed=0,segActive=-1;
+function estDur(j){if(!N.on)return DUR[j];if(VO[j]&&VO[j].duration)return Math.max(DUR[j],VO[j].duration);const n=(NARR[j]||'').length;return Math.max(DUR[j],n*0.23+1);}
+function loop(now){
+  if(!lastTs)lastTs=now;let dt=(now-lastTs)/1000;lastTs=now;if(dt>0.1)dt=0.1;
+  const rawDt=dt;dt*=speed;
+  checkLayout();
+  if(started&&playing){
+    const ci=sceneAt(t);let nt=t+dt;
+    const hp=B[ci+1]-FADE-0.05;
+    if(N.on&&N.active&&ci<DUR.length-1&&nt>=hp)nt=Math.min(nt,hp);
+    if(N.on&&N.active&&nt>=TOTAL)nt=Math.min(nt,TOTAL-0.01);
+    t=nt;if(t>=TOTAL){t=TOTAL;playing=false;}
+    const cs=sceneAt(t);if(cs!==segActive){segActive=cs;segElapsed=0;}segElapsed+=rawDt;
+  }
+  if(started){render();musicTick();}
+  requestAnimationFrame(loop);
+}
+
+// ---------- 控制 ----------
+function begin(){started=true;playing=true;t=0;lastTs=0;curScene=0;q1done=false;$('start').classList.add('hide');$('bottomUI').classList.add('show');document.body.classList.add('cine');initAudio();unlockAudio();musicScene(0);speakNow(0);try{const el=document.documentElement;const rf=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(rf){const p=rf.call(el);if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function unlockAudio(){try{if(M.ctx&&M.ctx.state==='suspended')M.ctx.resume();}catch(e){}}
+function nextScene(){if(!started)return;for(let i=1;i<B.length;i++){if(B[i]>t+0.05){t=B[i];if(t>=TOTAL){t=TOTAL;playing=false;}return;}}t=TOTAL;playing=false;}
+function replay(){if(!started){begin();return;}t=0;playing=true;lastTs=0;curScene=-1;q1done=false;stopNarr();}
+function toggle(){if(!started)return;if(t>=TOTAL){replay();return;}playing=!playing;
+  if(!playing){
+    if(N.curClip&&!N.curClip.paused){clearTimeout(N.pending);clearTimeout(N.guard);N.curClip.pause();}
+    else stopNarr();
+    try{if(M.ctx)M.ctx.suspend();}catch(e){}}
+  else{
+    try{if(M.ctx)M.ctx.resume();}catch(e){}
+    if(N.curClip&&N.curClip.paused&&!N.curClip.ended){N.active=true;duck();const p=N.curClip.play();if(p&&p.catch)p.catch(()=>{});}
+    else if(N.on)speak(sceneAt(t));}}
+$('playBtn').addEventListener('click',e=>{e.stopPropagation();begin();});
+stage.addEventListener('click',e=>{if(!started)return;if(e.target.id==='playBtn')return;if(e.target.closest&&e.target.closest('#bottomUI'))return;nextScene();});
+['click','mousedown'].forEach(ev=>$('bottomUI').addEventListener(ev,e=>e.stopPropagation()));
+addEventListener('keydown',e=>{
+  const tn=e.target&&e.target.tagName;if(tn==='SELECT'||tn==='INPUT'||tn==='TEXTAREA')return;
+  if(e.code==='Space'){e.preventDefault();started?toggle():begin();}
+  else if(e.code==='ArrowRight'){e.preventDefault();nextScene();}
+  else if(e.key==='r'||e.key==='R'){e.preventDefault();replay();}
+  else if(e.key==='m'||e.key==='M'){$('btnMute2').click();}
+  else if(e.key==='n'||e.key==='N'){$('btnNarr2').click();}
+});
+
+// ===== 分段流程列 + 控制列 =====
+const PHN=['一句話的問題','被切成四塊','被表淹沒','數字打架','深夜不確定','不只一個品項','一抹希望','隨問隨答'];
+const tlPhasesEl=$('tlPhases');
+const bp2=$('btnPlay2');
+let speed=1;const SPEEDS=[1,1.25,1.5,2,0.5];let si=0;
+PHN.forEach((nm,i)=>{const d=document.createElement('div');d.className='ph';d.innerHTML='<div class="dot"></div><div class="pn">'+(i+1)+'. '+nm+'</div><div class="pb"><i></i></div>';d.addEventListener('click',e=>{e.stopPropagation();jumpTo(i);});tlPhasesEl.appendChild(d);});
+function jumpTo(i){const wp=started?playing:true;if(!started){begin();}i=clamp(i,0,DUR.length-1);t=B[i];curScene=-1;q1done=(i!==0);playing=wp;lastTs=0;stopNarr();render();}
+$('btnPrev').addEventListener('click',e=>{e.stopPropagation();jumpTo(sceneAt(t)-1);});
+$('btnNext2').addEventListener('click',e=>{e.stopPropagation();jumpTo(sceneAt(t)+1);});
+bp2.addEventListener('click',e=>{e.stopPropagation();started?toggle():begin();});
+$('btnReplay2').addEventListener('click',e=>{e.stopPropagation();replay();});
+$('btnSpeed').addEventListener('click',e=>{e.stopPropagation();if(N.on&&lang!=='dori')return;si=(si+1)%SPEEDS.length;speed=SPEEDS[si];VO.forEach(a=>{try{a.playbackRate=speed;}catch(_){}});$('btnSpeed').textContent='速度 ×'+speed;});
+function syncSpeedBtn(){const bs=$('btnSpeed');if(!bs)return;const dis=N.on&&lang!=='dori';bs.disabled=dis;bs.style.opacity=dis?'0.45':'';bs.title=dis?'系統 TTS 語音無法變速；改用「Dori 真人配音」即可調速':'';if(dis){si=0;speed=1;bs.textContent='速度 ×1';}}
+syncSpeedBtn();
+$('btnMute2').addEventListener('click',e=>{e.stopPropagation();if(!M.ctx)initAudio();M.muted=!M.muted;duck();$('btnMute2').textContent=M.muted?'🔇 靜音':'🔊 音樂';$('btnMute2').classList.toggle('on',!M.muted);});
+$('btnNarr2').addEventListener('click',e=>{e.stopPropagation();N.on=!N.on;if(!N.on)stopNarr();else if(started)speak(sceneAt(t));$('btnNarr2').textContent=N.on?'🗣 旁白':'🤐 旁白關';$('btnNarr2').classList.toggle('on',N.on);syncSpeedBtn();});
+['langSel','langSel0'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',e=>{e.stopPropagation();applyLang(e.target.value);});});
+['styleSel','styleSel0'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',e=>{e.stopPropagation();if(!M.ctx)initAudio();applyStyle(e.target.value);});});
+
+// 除錯
+window.__seek=x=>{started=true;playing=false;$('start').classList.add('hide');document.body.classList.add('cine');t=clamp(x,0,TOTAL);curScene=-1;const i=sceneAt(t);curScene=i;render();};
+window.__t=()=>t;
+checkLayout();render();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
